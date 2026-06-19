@@ -1,0 +1,17 @@
+{
+  "name": "pallet-fifo",
+  "private": true,
+  "scripts": {
+    "dev": "concurrently -n backend,frontend -c blue,green \"cd backend && npm run dev\" \"wait-on tcp:3001 && cd frontend && npm run dev\"",
+    "dev:emulator": "concurrently -n emulator,backend,frontend -c yellow,blue,green \"firebase emulators:start --only firestore\" \"wait-on tcp:8080 && cd backend && FIRESTORE_EMULATOR_HOST=localhost:8080 FIREBASE_PROJECT_ID=pallet-fifo-demo npm run dev\" \"wait-on tcp:3001 && cd frontend && npm run dev\"",
+    "build:frontend": "cd frontend && npm run build",
+    "deploy:api": "gcloud run deploy palletiq-api --source backend --region asia-south1 --project palletiq-hero --allow-unauthenticated --service-account=firebase-adminsdk-fbsvc@palletiq-hero.iam.gserviceaccount.com --env-vars-file backend/cloudrun.env.yaml",
+    "deploy:hosting": "npm run build:frontend && firebase deploy --only hosting --project palletiq-hero",
+    "deploy": "npm run deploy:api && npm run deploy:hosting"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0",
+    "firebase-tools": "^13.29.1",
+    "wait-on": "^8.0.1"
+  }
+}
